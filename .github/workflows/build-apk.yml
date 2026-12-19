@@ -1,0 +1,37 @@
+
+name: Build Shehzad Notes APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Extract source
+        run: |
+          mkdir -p extracted
+          unzip -q Shehzad_Notes_Modified_Source.zip -d extracted
+
+      - name: Build APK
+        run: |
+          cd extracted/markor-2026.10.0
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shehzad-Notes-APK
+          path: extracted/markor-2026.10.0/app/build/outputs/apk/debug/*.apk
